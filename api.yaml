@@ -1,0 +1,48 @@
+openapi: 3.0.0
+info:
+  title: Arise Placement Portal API
+  description: A RESTful API to fetch active, approved placement drives from the Arise platform.
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:5000
+    description: Local development server
+
+paths:
+  /api/jobs:
+    get:
+      summary: Retrieve all approved job postings
+      description: Returns a JSON list of all placement drives that have been approved by the Institute Admin.
+      responses:
+        '200':
+          description: A successful response containing the list of approved jobs.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  approved_jobs:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          description: The unique ID of the placement drive.
+                          example: 1
+                        title:
+                          type: string
+                          description: The job title or role.
+                          example: "Software Engineer Intern"
+                        company:
+                          type: string
+                          description: The name of the hiring company.
+                          example: "Tech Innovators Inc."
+                        eligibility:
+                          type: string
+                          description: The academic requirements for the job.
+                          example: "B.Tech CS, 7.5+ CGPA"
+                        deadline:
+                          type: string
+                          format: date
+                          description: The final date to submit an application.
+                          example: "2026-05-20"
