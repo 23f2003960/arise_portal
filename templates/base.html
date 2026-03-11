@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arise Placement Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <style>
+        /* basic styling setup to override default bootstrap */
+        body { font-family: 'Poppins', sans-serif; background-color: #f4f7f6; color: #2b2b2b; }
+        .wrapper { display: flex; width: 100%; align-items: stretch; min-height: 100vh; }
+        
+        /* sidebar styles */
+        #sidebar { min-width: 260px; max-width: 260px; background: #1e293b; color: #fff; transition: all 0.3s; }
+        #sidebar .sidebar-header { padding: 20px; background: #0f172a; border-bottom: 1px solid #334155; }
+        #sidebar ul li a { padding: 15px 25px; font-size: 1rem; display: block; color: #cbd5e1; text-decoration: none; border-left: 4px solid transparent; transition: 0.2s; }
+        #sidebar ul li a:hover, #sidebar ul li.active > a { color: #fff; background: #334155; border-left: 4px solid #3b82f6; }
+        
+        #content { width: 100%; padding: 30px; }
+        .card { border: none; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.03); margin-bottom: 24px; }
+        .card-header { background-color: #fff; border-bottom: 1px solid #f0f0f0; border-radius: 12px 12px 0 0 !important; font-weight: 600; padding: 15px 20px; }
+        
+        .form-control, .form-select { border-radius: 8px; border: 1px solid #e2e8f0; padding: 10px 15px; font-size: 0.9rem; }
+        .form-control:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        .btn { border-radius: 8px; padding: 8px 20px; font-weight: 500; }
+        
+        .table th { color: #64748b; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; }
+        .table td { vertical-align: middle; font-size: 0.9rem; color: #334155; }
+        .badge { padding: 6px 10px; font-weight: 500; border-radius: 6px; }
+        .id-badge { background: #e0e7ff; color: #3730a3; font-family: monospace; font-size: 0.85rem; padding: 4px 8px; border-radius: 4px; font-weight: 600; }
+    </style>
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <div class="wrapper">
+        <nav id="sidebar">
+            <div class="sidebar-header d-flex align-items-center">
+                <i class="bi bi-rocket-takeoff-fill fs-3 text-primary me-2"></i>
+                <h4 class="m-0 fw-bold text-white">Arise Portal</h4>
+            </div>
+            <div class="p-4 border-bottom border-secondary mb-3">
+                <small class="text-uppercase text-secondary fw-bold" style="font-size: 0.7rem;">Logged in as</small>
+                <div class="fw-bold fs-5">{{ current_user.display_id }}</div>
+                <div class="text-light small">{{ current_user.email }}</div>
+                <div class="badge bg-primary mt-2">{{ current_user.role | title }}</div>
+            </div>
+            
+            <ul class="list-unstyled components">
+                <li class="{% if not request.args.get('view') or request.args.get('view') == 'dashboard' %}active{% endif %}">
+                    <a href="{{ url_for('admin_dashboard') if current_user.role == 'admin' else '#' }}"><i class="bi bi-grid-1x2-fill me-3"></i> Dashboard</a>
+                </li>
+                
+                {% if current_user.role == 'admin' %}
+                <li class="{% if request.args.get('view') == 'students' %}active{% endif %}">
+                    <a href="{{ url_for('admin_dashboard', view='students') }}"><i class="bi bi-people-fill me-3"></i> Student Directory</a>
+                </li>
+                <li class="{% if request.args.get('view') == 'companies' %}active{% endif %}">
+                    <a href="{{ url_for('admin_dashboard', view='companies') }}"><i class="bi bi-building-fill me-3"></i> Company Directory</a>
+                </li>
+                {% endif %}
+                
+                <li>
+                    <a href="{{ url_for('logout') }}" class="text-danger mt-5"><i class="bi bi-box-arrow-right me-3"></i> Logout</a>
+                </li>
+            </ul>
+        </nav>
+
+        <div id="content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show border-0 shadow-sm" role="alert">
+                            <i class="bi bi-info-circle-fill me-2"></i> {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+    {% else %}
+    
+    <div class="container mt-5">
+        <div class="text-center mb-5">
+            <h1 class="fw-bold text-primary"><i class="bi bi-rocket-takeoff-fill me-2"></i>Arise</h1>
+            <p class="text-muted">Campus Placement Management System</p>
+        </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block auth_content %}{% endblock %}
+    </div>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
