@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block auth_content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card shadow-lg border-0 p-5">
+            <h4 class="fw-bold mb-4 text-center text-dark">Welcome Back</h4>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Username</label>
+                    <input type="text" name="username" class="form-control" required placeholder="Enter your username">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-bold">Password</label>
+                    <input type="password" name="password" class="form-control" required placeholder="Enter your password">
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 fs-5 fw-bold mt-2">Sign In</button>
+            </form>
+            <div class="text-center mt-4 pt-3 border-top">
+                <span class="text-muted small">New to Arise? <a href="{{ url_for('register') }}" class="fw-bold text-decoration-none text-primary">Create an account</a></span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

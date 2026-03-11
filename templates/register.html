@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block auth_content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-lg border-0 p-5">
+            <h3 class="fw-bold mb-4">Create Your Profile</h3>
+            <form method="POST" onsubmit="return validateForm()">
+                
+                <h6 class="text-primary fw-bold mb-3">1. Account Details</h6>
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold">Username</label>
+                        <input type="text" name="username" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold">Email Address</label>
+                        <input type="email" name="email" class="form-control" placeholder="name@example.com" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label text-muted small fw-bold">Role</label>
+                        <select name="role" id="roleSelect" class="form-select" onchange="toggleRoleFields()" required>
+                            <option value="student">Student / Job Seeker</option>
+                            <option value="company">Company / Recruiter</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold">Password</label>
+                        <input type="password" name="password" id="pwd" class="form-control" required minlength="6">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold">Confirm Password</label>
+                        <input type="password" id="cpwd" class="form-control" required>
+                        <small id="pwdError" class="text-danger d-none">Passwords do not match!</small>
+                    </div>
+                </div>
+
+                <hr class="mb-4">
+                <h6 class="text-primary fw-bold mb-3">2. Profile Information</h6>
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold" id="nameLabel">Full Name</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold">Phone Number</label>
+                        <input type="tel" name="phone" class="form-control" pattern="[0-9]{10}" placeholder="10-digit number" required>
+                    </div>
+                </div>
+
+                <div id="studentSection" class="row mb-4">
+                    <div class="col-md-12">
+                        <label class="form-label text-muted small fw-bold">Course / Degree</label>
+                        <input type="text" name="course" class="form-control" placeholder="e.g. B.Tech Computer Science">
+                    </div>
+                </div>
+
+                <div id="companySection" class="row mb-4 d-none">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold">HR Contact Person</label>
+                        <input type="text" name="hr_contact" class="form-control" placeholder="Name of HR Manager">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold">Company Website</label>
+                        <input type="url" name="website" class="form-control" placeholder="https://www.example.com">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-3 fs-5 fw-bold mt-2">Complete Registration</button>
+                <div class="text-center mt-4"><a href="{{ url_for('login') }}" class="text-decoration-none">Already have an account? Login</a></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleRoleFields() {
+        const role = document.getElementById('roleSelect').value;
+        if (role === 'company') {
+            document.getElementById('companySection').classList.remove('d-none');
+            document.getElementById('studentSection').classList.add('d-none');
+            document.getElementById('nameLabel').innerText = 'Company Name';
+        } else {
+            document.getElementById('companySection').classList.add('d-none');
+            document.getElementById('studentSection').classList.remove('d-none');
+            document.getElementById('nameLabel').innerText = 'Full Name';
+        }
+    }
+    function validateForm() {
+        if(document.getElementById('pwd').value !== document.getElementById('cpwd').value) {
+            document.getElementById('pwdError').classList.remove('d-none');
+            return false;
+        }
+        return true;
+    }
+</script>
+{% endblock %}
