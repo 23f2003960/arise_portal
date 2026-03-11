@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold m-0 text-primary">Student Dashboard</h3>
+        <p class="text-muted m-0">Welcome back, <strong>{{ current_user.student_profile.full_name }}</strong></p>
+    </div>
+</div>
+
+<div class="card p-3 mb-4 shadow-sm border-0 bg-white">
+    <form method="GET" action="{{ url_for('student_dashboard') }}" class="d-flex align-items-center m-0">
+        <i class="bi bi-search text-muted ms-3 me-2"></i>
+        <input type="text" name="search" class="form-control border-0 shadow-none fw-bold" placeholder="Search for Job Titles..." value="{{ search_query }}">
+        {% if search_query %}<a href="{{ url_for('student_dashboard') }}" class="btn btn-light text-muted me-2"><i class="bi bi-x-circle"></i></a>{% endif %}
+        <button type="submit" class="btn btn-primary px-4 fw-bold rounded-pill">Find Jobs</button>
+    </form>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <h5 class="fw-bold mb-3"><i class="bi bi-briefcase-fill me-2 text-primary"></i> Recommended Jobs</h5>
+        {% for drive in drives %}
+        <div class="card shadow-sm border-0 mb-4 p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h4 class="fw-bold mb-1">{{ drive.job_title }}</h4>
+                    <p class="text-muted mb-0"><i class="bi bi-building me-1"></i> {{ drive.company.company_name }}</p>
+                </div>
+                {% if drive.id in applied_ids %}
+                    <span class="badge bg-success px-3 py-2 fs-6"><i class="bi bi-check-circle me-1"></i> Applied</span>
+                {% else %}
+                    <form method="POST" action="{{ url_for('apply_drive', drive_id=drive.id) }}">
+                        <button type="submit" class="btn btn-primary px-4 fw-bold rounded-pill">Apply Now</button>
+                    </form>
+                {% endif %}
+            </div>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <span class="badge bg-light text-dark border p-2"><i class="bi bi-calendar-event me-1 text-primary"></i> Apply by: {{ drive.application_deadline }}</span>
+                <span class="badge bg-light text-dark border p-2"><i class="bi bi-mortarboard me-1 text-primary"></i> Req: {{ drive.eligibility_criteria }}</span>
+                <span class="badge bg-light text-dark border p-2"><i class="bi bi-geo-alt me-1 text-primary"></i> ID: DRV-{{ "%04d" | format(drive.id) }}</span>
+            </div>
+            <h6 class="fw-bold text-dark">Job Description</h6>
+            <p class="text-muted mb-0" style="line-height: 1.6;">{{ drive.job_description }}</p>
+        </div>
+        {% else %}
+        <div class="card p-5 text-center bg-white shadow-sm border-0">
+            <h5 class="mt-3 text-muted">No placement drives found.</h5>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 p-4 sticky-top" style="top: 20px;">
+            <h5 class="fw-bold mb-4"><i class="bi bi-clock-history me-2 text-primary"></i> My Applications</h5>
+            {% for app in applications %}
+            <div class="border-bottom pb-3 mb-3">
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                    <div>
+                        <h6 class="fw-bold mb-0 text-dark">{{ app.drive.job_title }}</h6>
+                        <p class="text-muted small mb-0">{{ app.drive.company.company_name }}</p>
+                    </div>
+                    <span class="badge bg-{{ 'info' if app.status == 'applied' else 'warning text-dark' if app.status == 'shortlisted' else 'success' if app.status == 'selected' else 'danger' }}">{{ app.status | title }}</span>
+                </div>
+                <div class="text-muted" style="font-size: 0.75rem;"><i class="bi bi-calendar-check me-1"></i>Applied on {{ app.applied_on.strftime('%b %d, %Y') }}</div>
+            </div>
+            {% else %}
+            <p class="text-muted text-center py-4 small">You haven't applied to any drives yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
