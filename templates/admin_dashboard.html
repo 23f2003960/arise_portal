@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if view_mode == 'students' %}
+    <h3 class="fw-bold mb-4">Student Directory</h3>
+    <div class="card p-4 shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light"><tr><th>Student ID</th><th>Name & Course</th><th>Contact</th><th>Status</th><th class="text-end px-4">Actions</th></tr></thead>
+                <tbody>
+                    {% for s in students %}
+                    <tr>
+                        <td><span class="id-badge">{{ s.display_id }}</span></td>
+                        <td>
+                            <div class="fw-bold text-dark">{{ s.student_profile.full_name }}</div>
+                            <div class="text-muted small"><i class="bi bi-book me-1"></i>{{ s.student_profile.course or 'Not specified' }}</div>
+                        </td>
+                        <td><div class="small">{{ s.email }}<br>{{ s.student_profile.phone }}</div></td>
+                        <td>
+                            {% if s.status == 'active' %}<span class="badge bg-success">Active</span>
+                            {% else %}<span class="badge bg-danger">Blacklisted</span>{% endif %}
+                        </td>
+                        <td class="text-end px-4">
+                            {% if s.status != 'blacklisted' %}
+                            <form method="POST" action="{{ url_for('admin_user_action', id=s.id, action='blacklist') }}" class="d-inline"><button class="btn btn-sm btn-outline-danger px-3 rounded-pill fw-bold">Ban User</button></form>
+                            {% else %}
+                            <form method="POST" action="{{ url_for('admin_user_action', id=s.id, action='approve') }}" class="d-inline"><button class="btn btn-sm btn-outline-success px-3 rounded-pill fw-bold">Restore</button></form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No students registered yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+{% elif view_mode == 'companies' %}
+    <h3 class="fw-bold mb-4">Company Directory</h3>
+    <div class="card p-4 shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light"><tr><th>Company ID</th><th>Name & Contact</th><th>Website</th><th>Status</th><th class="text-end px-4">Actions</th></tr></thead>
+                <tbody>
+                    {% for c in companies %}
+                    <tr>
+                        <td><span class="id-badge">{{ c.display_id }}</span></td>
+                        <td>
+                            <div class="fw-bold text-dark">{{ c.company_profile.company_name }}</div>
+                            <div class="text-muted small"><i class="bi bi-person-badge me-1"></i>HR: {{ c.company_profile.hr_contact or 'N/A' }} <br>({{ c.company_profile.phone }})</div>
+                        </td>
+                        <td>
+                            {% if c.company_profile.website %}
+                                <a href="{{ c.company_profile.website }}" target="_blank" class="small text-decoration-none">{{ c.company_profile.website }}</a>
+                            {% else %}
+                                <span class="text-muted small">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if c.status == 'pending' %}<span class="badge bg-warning text-dark">Pending</span>
+                            {% elif c.status == 'active' %}<span class="badge bg-success">Active</span>
+                            {% else %}<span class="badge bg-danger">Blacklisted</span>{% endif %}
+                        </td>
+                        <td class="text-end px-4">
+                            {% if c.status == 'pending' %}
+                            <form method="POST" action="{{ url_for('admin_user_action', id=c.id, action='approve') }}" class="d-inline"><button class="btn btn-sm btn-outline-success px-3 rounded-pill fw-bold">Approve</button></form>
+                            {% endif %}
+                            {% if c.status != 'blacklisted' %}
+                            <form method="POST" action="{{ url_for('admin_user_action', id=c.id, action='blacklist') }}" class="d-inline"><button class="btn btn-sm btn-outline-danger px-3 rounded-pill fw-bold">Ban User</button></form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No companies registered yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+{% else %}
+    <h3 class="fw-bold mb-4">Portal Administration</h3>
+
+    <div class="row mb-4 g-3">
+        <div class="col-md-3"><div class="card p-4 text-center border-start border-primary border-4 shadow-sm"><h2 class="fw-bold text-primary m-0">{{ stats.students }}</h2><span class="text-muted small text-uppercase fw-bold">Total Students</span></div></div>
+        <div class="col-md-3"><div class="card p-4 text-center border-start border-success border-4 shadow-sm"><h2 class="fw-bold text-success m-0">{{ stats.companies }}</h2><span class="text-muted small text-uppercase fw-bold">Companies</span></div></div>
+        <div class="col-md-3"><div class="card p-4 text-center border-start border-warning border-4 shadow-sm"><h2 class="fw-bold text-warning m-0">{{ stats.drives }}</h2><span class="text-muted small text-uppercase fw-bold">Total Drives</span></div></div>
+        <div class="col-md-3"><div class="card p-4 text-center border-start border-info border-4 shadow-sm"><h2 class="fw-bold text-info m-0">{{ stats.applications }}</h2><span class="text-muted small text-uppercase fw-bold">Applications</span></div></div>
+    </div>
+
+    {% if pending_users or pending_drives %}
+    <div class="card border-warning mb-4 shadow-sm">
+        <div class="card-header bg-warning text-dark fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i> Action Required: Pending Approvals</div>
+        <div class="card-body">
+            {% if pending_users %}
+            <h6 class="fw-bold mt-2">New Company Registrations</h6>
+            <ul class="list-group mb-3">
+                {% for u in pending_users %}
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-light border-0 mb-1 rounded">
+                    <div>
+                        <strong>{{ u.company_profile.company_name }}</strong> <span class="text-muted small">({{ u.email }})</span>
+                    </div>
+                    <form method="POST" action="{{ url_for('admin_user_action', id=u.id, action='approve') }}" class="m-0">
+                        <button class="btn btn-sm btn-success fw-bold px-3">Approve Company</button>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            
+            {% if pending_drives %}
+            <h6 class="fw-bold">New Placement Drives</h6>
+            <ul class="list-group">
+                {% for d in pending_drives %}
+                <li class="list-group-item d-flex justify-content-between align-items-center bg-light border-0 mb-1 rounded">
+                    <div>
+                        <strong>{{ d.job_title }}</strong> <span class="text-muted small">by {{ d.company.company_name }}</span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <form method="POST" action="{{ url_for('admin_drive_action', id=d.id, action='approve') }}" class="m-0"><button class="btn btn-sm btn-success fw-bold px-3">Approve Drive</button></form>
+                        <form method="POST" action="{{ url_for('admin_drive_action', id=d.id, action='reject') }}" class="m-0"><button class="btn btn-sm btn-danger fw-bold px-3">Reject</button></form>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card p-4 mb-4 bg-white shadow-sm border-0">
+        <label class="fw-bold mb-2">Global User Search</label>
+        <form method="GET" action="{{ url_for('admin_dashboard') }}" class="d-flex gap-2">
+            <input type="text" name="search" class="form-control form-control-lg bg-light" placeholder="Search by ID (e.g. STU-0001), Name, Email..." value="{{ search_query }}">
+            <button type="submit" class="btn btn-dark px-5 fw-bold">Search</button>
+            {% if search_query %}<a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary d-flex align-items-center">Clear</a>{% endif %}
+        </form>
+    </div>
+
+    {% if search_results is not none %}
+    <div class="card border-primary mb-5 shadow">
+        <div class="card-header bg-primary text-white fw-bold"><i class="bi bi-search me-2"></i> Search Results</div>
+        <div class="card-body p-4">
+            {% if search_results %}
+                <div class="row g-4">
+                    {% for u in search_results %}
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 bg-light position-relative">
+                            <span class="position-absolute top-0 end-0 mt-3 me-3 badge bg-{{ 'success' if u.status=='active' else 'warning text-dark' if u.status=='pending' else 'danger' }}">{{ u.status | upper }}</span>
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="bg-white border rounded p-3 me-3 text-center" style="width: 80px;"><i class="bi bi-{{ 'person' if u.role=='student' else 'building' }} fs-3 text-primary"></i></div>
+                                <div>
+                                    <h5 class="fw-bold mb-1">{{ u.student_profile.full_name if u.role=='student' else u.company_profile.company_name }}</h5>
+                                    <span class="id-badge">{{ u.display_id }}</span>
+                                </div>
+                            </div>
+                            <ul class="list-unstyled text-muted small mb-3">
+                                <li><strong>Email:</strong> {{ u.email }}</li>
+                                <li><strong>Phone:</strong> {{ u.student_profile.phone if u.role=='student' else u.company_profile.phone }}</li>
+                            </ul>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-center text-muted my-2"><i class="bi bi-inbox fs-2 d-block mb-2"></i> No users found.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white"><i class="bi bi-briefcase-fill me-2 text-primary"></i> All Placement Drives</div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle m-0">
+                    <thead class="bg-light"><tr><th class="px-4">Drive ID</th><th>Job Title & Company</th><th>Deadline</th><th>Status</th><th class="text-end px-4">Action</th></tr></thead>
+                    <tbody>
+                        {% for d in drives %}
+                        <tr>
+                            <td class="px-4"><span class="id-badge">DRV-{{ "%04d" | format(d.id) }}</span></td>
+                            <td><div class="fw-bold">{{ d.job_title }}</div><small class="text-muted"><i class="bi bi-building me-1"></i>{{ d.company.company_name }}</small></td>
+                            <td>{{ d.application_deadline }}</td>
+                            <td><span class="badge bg-{{ 'success' if d.status=='approved' else 'warning text-dark' if d.status=='pending' else 'danger' }}">{{ d.status | title }}</span></td>
+                            <td class="text-end px-4">
+                                {% if d.status == 'pending' %}
+                                <form method="POST" action="{{ url_for('admin_drive_action', id=d.id, action='approve') }}" class="d-inline"><button class="btn btn-sm btn-outline-success rounded-circle me-1" title="Approve"><i class="bi bi-check-lg"></i></button></form>
+                                <form method="POST" action="{{ url_for('admin_drive_action', id=d.id, action='reject') }}" class="d-inline"><button class="btn btn-sm btn-outline-danger rounded-circle" title="Reject"><i class="bi bi-x-lg"></i></button></form>
+                                {% else %}
+                                <span class="text-muted small">Processed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-4">No placement drives created yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+{% endif %}
+{% endblock %}
