@@ -1,0 +1,14 @@
+name: Hello World
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 23f2003960@ds.study.iitm.ac.in
+        run: echo "Hello, world!"
